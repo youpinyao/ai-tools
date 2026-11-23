@@ -33,7 +33,7 @@ schema 与可选旁路的基础安装；完整的 verify 修复闭环及 sync/ar
 
 前置条件：
 
-- Node.js 满足当前 OpenSpec 包声明（2.0.0 为 `>=22.12.0`），并可使用 npm 安装 OpenSpec CLI。
+- Node.js 满足当前 OpenSpec 包声明（2.1.1 为 `>=22.20.0`），并可使用 npm 安装 OpenSpec CLI。
 - 支持 [Agent Skills](https://agentskills.io) 的 AI 编程助手（默认 Cursor、Codex）。
 
 以下命令中的 `AI_TOOLS_DIR` 是本仓库的绝对路径，`TARGET_PROJECT` 是目标项目的
@@ -62,8 +62,10 @@ TARGET_PROJECT="/absolute/path/to/target-project"
    test "$(openspec --version)" = "$TARGET_VERSION"
    ```
 
-2. 确保本机 workflows 包含 `verify`。2.0.0 只安装 skills，且 core profile 不含 verify；
-   缺少它时，下一步 `init` 不会生成 `openspec-verify-change`。下面的命令只在缺少
+2. 确保本机 workflows 包含 `verify`。2.1.1 仍只安装 skills，且 core profile 不含 verify；
+   缺少它时，下一步 `init` 不会生成 `openspec-verify-change`。未传 `--scope` 时，
+   若项目没有必须留在仓库内的工具，skills 会装到本机全局目录，而不是目标项目的
+   `.agents/skills/`。接入必须显式使用 `--scope project`。下面的命令只在缺少
    `verify` 时写入本机全局配置，并保留已选中的其它 workflow：
 
    ```bash
@@ -99,7 +101,7 @@ TARGET_PROJECT="/absolute/path/to/target-project"
 
    ```bash
    cd "$TARGET_PROJECT"
-   openspec init --tools codex
+   openspec init --tools codex --scope project
    ```
 
    已初始化的目标项目先刷新，再生成 `.agents/skills/` 唯一来源，并清理旧 OpenSpec Cursor 生成物：
@@ -107,7 +109,7 @@ TARGET_PROJECT="/absolute/path/to/target-project"
    ```bash
    cd "$TARGET_PROJECT"
    openspec update
-   openspec init --tools codex
+   openspec init --tools codex --scope project
    rm -rf "$TARGET_PROJECT/.cursor/commands/opsx-"*
    rm -rf "$TARGET_PROJECT/.cursor/skills/openspec-"*
    ```
@@ -167,12 +169,12 @@ TARGET_PROJECT="/absolute/path/to/target-project"
    并提供 sync/archive 的 Verify 门禁。apply 使用 `AI_TOOLS_DIRECT_APPLY_V1`，verify
    使用 `AI_TOOLS_DIRECT_VERIFY_V1`；仅复制 schema 不会自动获得这些流转门禁。
 
-官方 `$openspec-*` skills 归 OpenSpec 管理；Cursor 与 Codex 共同从 `.agents/skills/` 发现它们。升级后的具体行为应以目标项目
-中当前 OpenSpec 官方生成物为准，不要从本仓库寻找或复制官方模板。当前 CLI 2.0.0
+官方 `$openspec-*` skills 归 OpenSpec 管理；Cursor 与 Codex 共同从目标项目 `.agents/skills/` 发现它们。升级后的具体行为应以目标项目
+中当前 OpenSpec 官方生成物为准，不要从本仓库寻找或复制官方模板。当前 CLI 2.1.1
 已确认的命令（以 `openspec --help` 为准，不要猜测未列出的参数）：
 
-- 新项目：`openspec init --tools codex`
-- 已初始化：`openspec update` 后运行 `openspec init --tools codex`，清理 OpenSpec Cursor commands/重复 skills，随后重做 5.1 注入
+- 新项目：`openspec init --tools codex --scope project`
+- 已初始化：`openspec update` 后运行 `openspec init --tools codex --scope project`，清理 OpenSpec Cursor commands/重复 skills，随后重做 5.1 注入
 - 校验 schema：`openspec schema validate evidence-driven`（schema 子命令仍标为 experimental）
 - 新建 change：`openspec new change "<name>" --schema evidence-driven`
 - JSON：`openspec list --json`、`openspec list --specs --json`、
@@ -219,7 +221,7 @@ verify、archive 与 sync 的具体行为以当前 OpenSpec 官方生成物为�
 
 ## Schema：`evidence-driven`
 
-`evidence-driven` 以 OpenSpec 2.0.0 官方 `spec-driven` 为本次语义基线：
+`evidence-driven` 以 OpenSpec 2.1.1 官方 `spec-driven` 为本次语义基线。2.1.1 的 `schema.yaml` 与四个官方模板相对 2.0.0 没有差异：
 
 - `proposal`、`specs`、`design`、`tasks` 是官方语义的简体中文派生。
 - 新增紧凑的 `verification.md` 账本，以范围、技能与规则、检查、代码审查、风险与回滚五节
@@ -234,7 +236,7 @@ verify、archive 与 sync 的具体行为以当前 OpenSpec 官方生成物为�
   结果、失败原因和未执行项；schema 不把这些记录扩展成额外的官方 verify 或
   archive 行为。
 
-兼容的官方 2.0.0 语义包括：
+兼容的官方 2.1.1 语义包括：
 
 - `explore` 在提出事实性问题前先只读检查相关 OpenSpec 制品、源码、测试、文档与配置，
   同时用 `openspec list --specs` 与带 `--type spec` 的 `openspec show` 区分在途 change
@@ -261,13 +263,15 @@ verify、archive 与 sync 的具体行为以当前 OpenSpec 官方生成物为�
 - `MODIFIED` requirement 必须复制并修改完整 requirement 块及其全部
   `#### Scenario`。
 - 官方 `$openspec-verify` 只在会话中输出 Completeness / Correctness / Coherence
-  记分卡，不写 `verification.md`。官方 `$openspec-archive` 对未完成制品或任务仅警告
-  并允许确认继续。项目级 `AI_TOOLS_VERIFY_GATE_V2` 是额外门禁，不是 OpenSpec
+  记分卡，不写 `verification.md`。官方 apply 完成时建议先 review 或 verify，再请用户归档，
+  不再点名 `$openspec-archive`。官方 archive 在写入主规范前检查
+  `<planningHome.changesDir>/archive/<target-name>`，目标已存在则停止且不移动 `changeRoot`；
+  对未完成制品或任务仍仅警告并允许确认继续。项目级 `AI_TOOLS_VERIFY_GATE_V2` 是额外门禁，不是 OpenSpec
   官方行为。该门禁只读取 `verification.md` 中当前的结构化结论：状态必须为“通过”，
   阻塞项必须为“无”。
 
 后续升级 OpenSpec 时，应从当前官方 `spec-driven` 基线重新核对这些语义，而不是
-永久假定 2.0.0 的实现细节。
+永久假定 2.1.1 的实现细节。
 
 ## 许可证
 

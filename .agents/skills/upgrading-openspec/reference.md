@@ -13,6 +13,7 @@
 - 本文件是可重复执行的计划模板，不记录某次运行的完成状态或结论。
 - 源版本取执行时 `openspec --version`；目标版本由执行者指定，未指定时才查询 npm，并固定精确版本。
 - `ai-tools` 根目录不得执行 `openspec init` 或 `openspec update`；官方生成物对照必须在临时目录完成。
+- 2.1.1 起，未传 `--scope` 且项目没有必须留在仓库内的工具时，`openspec init` 会把 skills 装到本机全局目录。对照样本和目标项目必须使用 `openspec init --tools codex --scope project`。升级会先删除官方 skills，不能靠目录里已有 skills 保住 project scope。
 - 不得从目标项目反向复制官方生成物，也不得恢复 Cursor 专属 OpenSpec 副本。
 - 官方 `spec-driven` 语义优先；本地只保留中文化、`evidence-driven`、`verification`、验证门禁和 from-code 等批准差异。
 - 当前版本不再提供旧 worktree 增强；目标项目升级时必须确定性移除 `AI_TOOLS_PROPOSE_WORKTREE_V1`、`AI_TOOLS_WORKTREE_FINISH_V1` 与 `AI_TOOLS_VERIFY_GATE_NO_FINISH_ASK_V1`，不得让结果取决于生成器是否保留追加正文。
@@ -145,7 +146,7 @@ cp -R "$TARGET_SCHEMA_DIR" "$UPGRADE_TMP/target-spec-driven-$TARGET_VERSION"
 ```bash
 mkdir -p "$UPGRADE_TMP/tools-generated-$TARGET_VERSION"
 cd "$UPGRADE_TMP/tools-generated-$TARGET_VERSION"
-openspec init --tools codex
+openspec init --tools codex --scope project
 ```
 
 预期：初始化成功，只记录 `.agents/skills/openspec-*` 路径；不得生成 Cursor command 或重复 skill。
@@ -490,7 +491,7 @@ fi
 ## 8. 目标项目升级与冒烟验证
 
 **文件：**
-- 目标项目官方生成物：由 `openspec update` 刷新已配置工具；统一再跑 `openspec init --tools codex`
+- 目标项目官方生成物：由 `openspec update` 刷新已配置工具；统一再跑 `openspec init --tools codex --scope project`
 - 目标项目自定义 schema：`openspec/schemas/evidence-driven/`
 - 目标项目配置：`openspec/config.yaml`
 - 目标项目验证门禁文件：以新版实际生成清单和 `.agents/skills/integrating-ai-tools/reference.md` 为准
@@ -520,7 +521,7 @@ do
 done
 # AI_TOOLS_REMOVE_LEGACY_WORKTREE_SKILLS_V1_END
 # 用 codex 重建唯一共享 Skill 层并清理 Cursor OpenSpec 生成物
-openspec init --tools codex
+openspec init --tools codex --scope project
 rm -rf "$TARGET_PROJECT/.cursor/commands/opsx-"*
 rm -rf "$TARGET_PROJECT/.cursor/skills/openspec-"*
 

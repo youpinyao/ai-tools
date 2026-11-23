@@ -97,7 +97,8 @@ class VerificationContractTest(unittest.TestCase):
         schema = SCHEMA.read_text()
         current = "\n".join(path.read_text() for path in CURRENT_DOCS[:-1])
 
-        self.assertIn("OpenSpec 2.0.0", current)
+        self.assertIn("OpenSpec 2.1.1", current)
+        self.assertNotIn("OpenSpec 2.0.0", current)
         self.assertIn("core profile 不含 verify", current)
         self.assertIn("只安装 skills", current)
         self.assertNotIn("OpenSpec 1.13.2", current)
@@ -243,7 +244,7 @@ class VerificationContractTest(unittest.TestCase):
 
     def test_openspec_uses_agents_skills_as_the_only_cross_ide_source(self) -> None:
         current = "\n".join(path.read_text() for path in CURRENT_DOCS)
-        self.assertIn("openspec init --tools codex", current)
+        self.assertIn("openspec init --tools codex --scope project", current)
         self.assertNotIn("openspec init --tools cursor,codex", current)
         self.assertNotIn(".cursor/commands/opsx-{propose,apply,verify,sync,archive}", current)
         self.assertNotIn(".cursor/skills/openspec-{apply-change", current)
