@@ -511,6 +511,7 @@ openspec update
 # 官方 skills 后再重建；只删除当前明确的官方目标，不删除自定义 from-code skill。
 # AI_TOOLS_REMOVE_LEGACY_WORKTREE_SKILLS_V1_START
 for skill_name in \
+  openspec \
   openspec-propose \
   openspec-apply-change \
   openspec-verify-change \
@@ -522,6 +523,7 @@ done
 # AI_TOOLS_REMOVE_LEGACY_WORKTREE_SKILLS_V1_END
 # 用 codex 重建唯一共享 Skill 层并清理 Cursor OpenSpec 生成物
 openspec init --tools codex --scope project
+test -f .agents/skills/openspec/SKILL.md
 rm -rf "$TARGET_PROJECT/.cursor/commands/opsx-"*
 rm -rf "$TARGET_PROJECT/.cursor/skills/openspec-"*
 

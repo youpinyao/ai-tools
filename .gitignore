@@ -4,8 +4,10 @@
 /.superpowers/
 
 # OpenSpec 官方 Skill：由目标项目运行 openspec init/update 管理。
-# core profile 生成前 6 个；verify 由 ai-tools 要求的自定义 profile 生成。
+# 2.2.0 起另有总览 skill `openspec/`；core profile 生成前 6 个 workflow skill；
+# verify 由 ai-tools 要求的自定义 profile 生成。
 # 后 5 个只在 profile 选中对应 workflow 时出现，不进入 5.1 检查器。
+/.agents/skills/openspec/
 /.agents/skills/openspec-explore/
 /.agents/skills/openspec-propose/
 /.agents/skills/openspec-update-change/

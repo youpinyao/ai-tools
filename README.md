@@ -33,7 +33,7 @@ schema 与可选旁路的基础安装；完整的 verify 修复闭环及 sync/ar
 
 前置条件：
 
-- Node.js 满足当前 OpenSpec 包声明（2.1.1 为 `>=22.20.0`），并可使用 npm 安装 OpenSpec CLI。
+- Node.js 满足当前 OpenSpec 包声明（2.2.0 为 `>=22.20.0`），并可使用 npm 安装 OpenSpec CLI。
 - 支持 [Agent Skills](https://agentskills.io) 的 AI 编程助手（默认 Cursor、Codex）。
 
 以下命令中的 `AI_TOOLS_DIR` 是本仓库的绝对路径，`TARGET_PROJECT` 是目标项目的
@@ -62,7 +62,7 @@ TARGET_PROJECT="/absolute/path/to/target-project"
    test "$(openspec --version)" = "$TARGET_VERSION"
    ```
 
-2. 确保本机 workflows 包含 `verify`。2.1.1 仍只安装 skills，且 core profile 不含 verify；
+2. 确保本机 workflows 包含 `verify`。2.2.0 仍只安装 skills，且 core profile 不含 verify；
    缺少它时，下一步 `init` 不会生成 `openspec-verify-change`。未传 `--scope` 时，
    若项目没有必须留在仓库内的工具，skills 会装到本机全局目录，而不是目标项目的
    `.agents/skills/`。接入必须显式使用 `--scope project`。下面的命令只在缺少
@@ -170,7 +170,7 @@ TARGET_PROJECT="/absolute/path/to/target-project"
    使用 `AI_TOOLS_DIRECT_VERIFY_V1`；仅复制 schema 不会自动获得这些流转门禁。
 
 官方 `$openspec-*` skills 归 OpenSpec 管理；Cursor 与 Codex 共同从目标项目 `.agents/skills/` 发现它们。升级后的具体行为应以目标项目
-中当前 OpenSpec 官方生成物为准，不要从本仓库寻找或复制官方模板。当前 CLI 2.1.1
+中当前 OpenSpec 官方生成物为准，不要从本仓库寻找或复制官方模板。当前 CLI 2.2.0
 已确认的命令（以 `openspec --help` 为准，不要猜测未列出的参数）：
 
 - 新项目：`openspec init --tools codex --scope project`
@@ -221,7 +221,7 @@ verify、archive 与 sync 的具体行为以当前 OpenSpec 官方生成物为�
 
 ## Schema：`evidence-driven`
 
-`evidence-driven` 以 OpenSpec 2.1.1 官方 `spec-driven` 为本次语义基线。2.1.1 的 `schema.yaml` 与四个官方模板相对 2.0.0 没有差异：
+`evidence-driven` 以 OpenSpec 2.2.0 官方 `spec-driven` 为本次语义基线。2.2.0 的 `schema.yaml` 与四个官方模板相对 2.1.1 / 2.0.0 没有差异：
 
 - `proposal`、`specs`、`design`、`tasks` 是官方语义的简体中文派生。
 - 新增紧凑的 `verification.md` 账本，以范围、技能与规则、检查、代码审查、风险与回滚五节
@@ -236,7 +236,7 @@ verify、archive 与 sync 的具体行为以当前 OpenSpec 官方生成物为�
   结果、失败原因和未执行项；schema 不把这些记录扩展成额外的官方 verify 或
   archive 行为。
 
-兼容的官方 2.1.1 语义包括：
+兼容的官方 2.2.0 语义包括：
 
 - `explore` 在提出事实性问题前先只读检查相关 OpenSpec 制品、源码、测试、文档与配置，
   同时用 `openspec list --specs` 与带 `--type spec` 的 `openspec show` 区分在途 change
@@ -271,7 +271,7 @@ verify、archive 与 sync 的具体行为以当前 OpenSpec 官方生成物为�
   阻塞项必须为“无”。
 
 后续升级 OpenSpec 时，应从当前官方 `spec-driven` 基线重新核对这些语义，而不是
-永久假定 2.1.1 的实现细节。
+永久假定 2.2.0 的实现细节。
 
 ## 许可证
 
