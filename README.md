@@ -224,8 +224,8 @@ verify、archive 与 sync 的具体行为以当前 OpenSpec 官方生成物为�
 `evidence-driven` 以 OpenSpec 2.2.0 官方 `spec-driven` 为本次语义基线。2.2.0 的 `schema.yaml` 与四个官方模板相对 2.1.1 / 2.0.0 没有差异：
 
 - `proposal`、`specs`、`design`、`tasks` 是官方语义的简体中文派生。
-- 新增紧凑的 `verification.md` 账本，以范围、技能与规则、检查、代码审查、风险与回滚五节
-  保存当前权威验证状态；复验更新原检查行，不追加完整历史。
+- 新增紧凑的 `verification.md` 账本，以范围、技能与规则、检查、影响面、代码审查、风险与回滚六节
+  保存当前权威验证状态；复验更新原检查行和影响面三行，不追加完整历史。
 - `verification` 依赖 `tasks`，`apply` 依赖 `verification` 并跟踪 `tasks.md`。
 - `design` 记录预期适用的 skill / rule；apply 在实现前做轻量增量复核，依据当前
   description / 适用范围筛选候选项，只深入读取设计预期项和新命中项，
@@ -235,6 +235,7 @@ verify、archive 与 sync 的具体行为以当前 OpenSpec 官方生成物为�
 - apply 应执行 `verification.md` 中适用的检查，包括必做的代码审查，如实记录命令、
   结果、失败原因和未执行项；schema 不把这些记录扩展成额外的官方 verify 或
   archive 行为。
+- apply 在实现 diff 出现并确认范围后填写“影响面”：列出声明范围外的调用方，只跑这些调用方已有的测试。未在 proposal、delta spec 或 design 中说明的行为变化会阻断通过。
 
 兼容的官方 2.2.0 语义包括：
 

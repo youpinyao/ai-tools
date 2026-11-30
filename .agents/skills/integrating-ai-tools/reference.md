@@ -258,7 +258,7 @@ apply、verify、sync、archive 先执行官方 Store selection 与 **Steps** �
 
 1. 先完成官方第 2～4 步，取得权威 planning/change 路径并读取 `contextFiles`；在此之前不得读取或写入假定路径下的 change 制品。若状态为 `blocked`，按官方流程停止；若为 `all_done`，跳过实现，但仍须先完成下一步复核再进入 verify，不得直接建议归档。
 2. 无论是否存在待办任务，在实现或 verify 前都执行适用项发现（`AI_TOOLS_APPLY_SKILL_RULE_DISCOVERY_V1`）与设计复核（`AI_TOOLS_APPLY_SKILL_RULE_RECONCILIATION_V1`）。开始复核时，先把既有 V2 结果改为“阻塞 / 技能与规则复核未完成”，不得保留旧“通过”结果。读取 design.md 的“适用技能与规则”作为设计预期，先依据当前任务、可用 skill 的 description 与 rule 的 description/适用范围筛选候选项；仅对设计预期项和新命中的候选项读取完整指令，不得为了复核而遍历所有指令正文。调用所有确认匹配的 skill 并遵循其工作流，同时遵循所有确认匹配的 rule，不得仅凭名称判断。将设计预期、实际采用、差异与处理及证据写入 verification.md；无变化可简记“无差异”，无适用项写“无（已检查）”。设计中必需项不可用，或新发现项会改变方案、规范或任务拆分时，暂停并进入 change 更新流程；只影响执行方式时采用并留证。不得自动回写 design.md，也不得把缺乏执行证据的历史 skill / rule 追记为“已采用”；证据不足时记录阻塞。仅当执行期间任务性质或范围发生变化时重新复核，指令冲突且无法按既定优先级消解时暂停澄清。
-3. 当前 Agent 执行官方 apply 主体、更新 `tasks.md`，并对完整实现 diff 做首次代码审查。
+3. 当前 Agent 执行官方 apply 主体、更新 `tasks.md`，对完整实现 diff 做首次代码审查，并在确认验证范围后按 verification 指令填写“影响面”。复验时只更新范围外调用方、既有测试和未说明的行为变化这三行；未说明的行为变化不是“无”时不得把该节记为通过。
 4. apply 未成功或存在阻塞时不得启动 verify；change 保持 active，并向用户报告具体原因。
 5. apply 成功或官方状态已为 `all_done` 后，当前 Agent 继续串行执行 `openspec-verify-change` 的完整验证闭环。
 6. verify 完成后，当前 Agent 读取恰好一个 `AI_TOOLS_VERIFICATION_RESULT_V2_START` 结果块。
@@ -293,8 +293,9 @@ verify 还必须执行技能与规则证据门禁（`AI_TOOLS_SKILL_RULE_EVIDENC
 3. 遇到需要用户决策、缺少权限或凭据、外部服务故障、破坏性操作，或超出当前 change 范围的修改时，不得自行处理，停止并报告。
 4. 根据当前 change 的实现 baseline 与完整 diff 确认验证范围。无法区分当前 change 与既有无关改动时停止并询问。
 5. 将实际检查写回 `verification.md` 的统一检查表；复验时只更新统一表中的原行，不追加每轮历史。结果证据只保留退出码、摘要和报告路径。当前 Agent 每次修改代码后，必须针对修复后的完整 diff 重新执行代码审查并更新原审查行；存在未处理的 Critical/Important 时不得通过。
-6. 写入通过结果前，确认 `verification.md` 恰有一个“技能与规则”章节，且设计预期、实际采用、差异与处理、证据均已填写，没有“待执行”或模板占位。实际采用必须有执行证据，不得从设计预期倒推；章节缺失、仍有占位或证据不足时状态必须为“阻塞”，不得通过。
-7. 最终写入恰好一个结果块，并删除旧 V1 结果块、所有
+6. 确认验证范围后填写“影响面”，复验时只更新这三行。范围外调用方是声明范围之外、引用本次 diff 新增或修改的导出符号、类型、路由、命令或配置键的位置，同一次 diff 内的文件除外；没有则写“无”。只运行这些调用方已有的测试，记录命令、退出码和摘要；没有调用方写“不适用”，有调用方但没有既有测试时写明原因，不因此阻断。测试失败，或阅读调用方能看出行为变化时，对照 proposal 的“影响”、delta spec 与 design；已经写明的记入证据，未写明的写入“未说明的行为变化”。通过前该节不得留“待执行”或模板占位，且“未说明的行为变化”必须为“无”；否则状态必须为“阻塞”，不得通过。
+7. 写入通过结果前，确认 `verification.md` 恰有一个“技能与规则”章节，且设计预期、实际采用、差异与处理、证据均已填写，没有“待执行”或模板占位。实际采用必须有执行证据，不得从设计预期倒推；章节缺失、仍有占位或证据不足时状态必须为“阻塞”，不得通过。
+8. 最终写入恰好一个结果块，并删除旧 V1 结果块、所有
    `AI_TOOLS_VERIFICATION_SCOPE_V1/V2` 块以及旧结果块中的“范围摘要”“内容指纹”字段：
 
    <!-- AI_TOOLS_VERIFICATION_RESULT_V2_START -->
@@ -304,7 +305,7 @@ verify 还必须执行技能与规则证据门禁（`AI_TOOLS_SKILL_RULE_EVIDENC
    - 技能与规则证据：已核验
    <!-- AI_TOOLS_VERIFICATION_RESULT_V2_END -->
 
-8. 未通过时将结果状态写为“阻塞”并列出具体阻塞项，不得保留旧“通过”结果。
+9. 未通过时将结果状态写为“阻塞”并列出具体阻塞项，不得保留旧“通过”结果。
 
 单独运行 `$openspec-verify` 时也执行以上步骤。
 
@@ -328,7 +329,7 @@ verify 还必须执行技能与规则证据门禁（`AI_TOOLS_SKILL_RULE_EVIDENC
 
 本门禁同时检查技能与规则证据（`AI_TOOLS_SKILL_RULE_EVIDENCE_GATE_V1`）。
 
-官方第 1 步选定 change 后、执行第 2 步及任何 sync 写入或 archive advisory 查询前，必须读取当前 change 的 `verification.md`，并要求恰好一个 V2 结果块和一个“技能与规则”章节。只有状态为“通过”、阻塞项为“无”、结果块包含精确字段“技能与规则证据：已核验”，且该章节的设计预期、实际采用、差异与处理、证据均已填写、没有“待执行”或模板占位时才可继续；任一条件不满足均不得通过。
+官方第 1 步选定 change 后、执行第 2 步及任何 sync 写入或 archive advisory 查询前，必须读取当前 change 的 `verification.md`，并要求恰好一个 V2 结果块和一个“技能与规则”章节。只有状态为“通过”、阻塞项为“无”、结果块包含精确字段“技能与规则证据：已核验”，且该章节的设计预期、实际采用、差异与处理、证据均已填写、没有“待执行”或模板占位，并且“影响面”的范围外调用方、既有测试、未说明的行为变化均已填写、没有“待执行”或模板占位、且“未说明的行为变化”为“无”时才可继续；任一条件不满足均不得通过。
 
 本门禁发生在官方 sync / archive 主体之前。官方 archive 对未完成制品或任务仅警告并允许用户确认继续，且 `openspec instructions archive --json` 被标明为不得阻断归档的 advisory 输入；上述官方行为不得用来绕过本门禁。
 
@@ -556,7 +557,7 @@ openspec list --json
 | 中文规则、from-code | 可保留 |
 | propose 起始 worktree 选择、隔离 worktree 收尾 | 不再提供；升级时重建对应官方 skills，并移除 `AI_TOOLS_PROPOSE_WORKTREE_V1`、`AI_TOOLS_WORKTREE_FINISH_V1` 与 `AI_TOOLS_VERIFY_GATE_NO_FINISH_ASK_V1` 旧增强 |
 
-当前 verification 已内置完整 diff 代码审查，未处理的 Critical/Important 会阻断流转。若业务还需要独立审批人、第二次审查或 archive 阶段的额外审批门禁，迁移完成后单独开 change，用项目自有 rule/skill 表达，避免再次深度分叉官方生成路径。
+当前 verification 已内置完整 diff 代码审查，未处理的 Critical/Important 会阻断流转。“影响面”同样阻断流转：未在 proposal、delta spec 或 design 中说明的行为变化不得通过。若业务还需要独立审批人、第二次审查或 archive 阶段的额外审批门禁，迁移完成后单独开 change，用项目自有 rule/skill 表达，避免再次深度分叉官方生成路径。
 
 ### 6.4 正在进行中的 change
 
@@ -565,6 +566,7 @@ openspec list --json
    - 保留 change 目录与 `.openspec.yaml`；
    - 刷新 schema 后运行 `openspec status --change "<name>" --json` 与 `openspec validate "<name>" --type change --strict`；
    - 按新模板补齐“适用技能与规则”与“技能与规则”章节；缺 `verification.md` 时完整创建，规划阶段实际采用、差异与证据保持「待执行」；
+   - 按新模板补齐“影响面”。已有“通过”但缺少该节，或范围外调用方、既有测试、未说明的行为变化仍为“待执行”时，先使旧通过结果失效并重新 verify，通过前“未说明的行为变化”必须为“无”；
    - 先移除旧 V2 通过结果，再重新执行 apply 的适用项复核和完整 verify，即使任务已为 `all_done`；不得把缺乏执行证据的历史 skill / rule 追记为“已采用”，证据不足时保持阻塞；
    - 旧 verification 中「独立验证结论 / 代码审查硬门禁」章节可保留为项目约定；官方 archive 本身不一定检查它们，但 5.1 节追加的项目级门禁会阻止带有未处理 Critical/Important 的 change 流转。
 
@@ -739,7 +741,7 @@ openspec validate "smoke-ai-tools-integration" --type change --strict --json
 
 ### 接入后官方 verify 变「弱」了？
 
-verify 主体仍跟随官方生成物。OpenSpec 2.2.0 官方 verify 只在会话中输出 Completeness / Correctness / Coherence 记分卡，不写 `verification.md`。增强规则要求当前 Agent 串行执行完整 verify。verify 执行者仅对可安全、在当前 change 范围内且不需要用户决策的阻塞直接修复并重新验证（最多 3 轮）；其余情况停止并报告。结构化结论写回 verification，sync/archive 会在各自入口强制检查该结论（状态为通过、阻塞项为无）。当前 verification 已要求完整 diff 代码审查，并以未处理的 Critical/Important 阻断流转。若还需要独立审批人、第二次审查或 archive 阶段的额外审批门禁，应另加项目规则或独立 skill。
+verify 主体仍跟随官方生成物。OpenSpec 2.2.0 官方 verify 只在会话中输出 Completeness / Correctness / Coherence 记分卡，不写 `verification.md`。增强规则要求当前 Agent 串行执行完整 verify。verify 执行者仅对可安全、在当前 change 范围内且不需要用户决策的阻塞直接修复并重新验证（最多 3 轮）；其余情况停止并报告。结构化结论写回 verification，sync/archive 会在各自入口强制检查该结论（状态为通过、阻塞项为无）。当前 verification 已要求完整 diff 代码审查，并以未处理的 Critical/Important 阻断流转；“影响面”中未在 proposal、delta spec 或 design 说明的行为变化同样不得通过。若还需要独立审批人、第二次审查或 archive 阶段的额外审批门禁，应另加项目规则或独立 skill。
 
 ### 安装增强规则后还要再装 Superpowers 吗？注入要不要再替换？
 

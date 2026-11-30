@@ -209,6 +209,8 @@ apply:
 6. verification 中代码审查为必做检查，但不虚构官方 archive 能力。
 7. design 记录预期适用的 skill / rule，apply 轻量筛选候选项并增量处理差异，
    verification 留存实际采用证据。
+8. verification 增加“影响面”：确认范围后检查范围外调用方及其既有测试，
+   未在 proposal、delta spec 或 design 中说明的行为变化不得通过。
 
 - [ ] **3.3 复核新版校验和归档语义**
 
@@ -233,8 +235,9 @@ apply:
 - 代码审查必须读取明确范围的完整 diff；
 - 未处理的 Critical 或 Important 不得记为通过；
 - 失败、不适用和未执行项必须记录原因与剩余风险；
-- `verification.md` 只保留“范围、技能与规则、检查、代码审查、风险与回滚”五个
-  二级章节，总行数不超过 36 行；复验更新原检查行，不追加完整历史。
+- `verification.md` 只保留“范围、技能与规则、检查、影响面、代码审查、风险与回滚”六个
+  二级章节，总行数不超过 36 行；复验更新原检查行和影响面三行，不追加完整历史。
+- 影响面在规划阶段保持“待执行”；确认范围后检查范围外调用方及其既有测试，未说明的行为变化不得通过。
 
 预期：不增加新版 OpenSpec 无法强制执行的声明。
 
@@ -356,7 +359,7 @@ done
 
 - [ ] **5.3 复核 `AI_TOOLS_VERIFY_GATE_V2` 追加点**
 
-阅读新版 apply、verify、sync、archive skills，确认 A/B/C 块仍有有效插入点且不与官方行为冲突。apply 块必须包含 `AI_TOOLS_DIRECT_APPLY_V1`、`AI_TOOLS_APPLY_SKILL_RULE_DISCOVERY_V1` 与 `AI_TOOLS_APPLY_SKILL_RULE_RECONCILIATION_V1`；verify 块必须包含 `AI_TOOLS_DIRECT_VERIFY_V1` 与 `AI_TOOLS_SKILL_RULE_EVIDENCE_GATE_V1`；sync/archive 块必须包含 `AI_TOOLS_VERIFY_FLOW_GATE_V1` 与 `AI_TOOLS_SKILL_RULE_EVIDENCE_GATE_V1`。当前 Agent 须串行执行对应阶段，在 apply 实现或 verify 前读取 design.md 的设计预期，按 description/适用范围轻量筛选候选项，只对设计预期项和新命中项读取完整指令，不遍历所有指令正文，处理差异并将实际采用证据写入 verification.md；无变化简记“无差异”，无适用项写“无（已检查）”，仅在任务性质或范围变化时重新复核。即使任务已为 `all_done` 也不得跳过复核。旧 V1 块或缺少上述标记的旧 V2 块标为 `STALE`，由唯一 V2 完整块替换，不得重复追加。V1-only active change 以及缺少技能与规则证据的旧 V2 active change 必须先使旧通过结果失效，执行一次 apply 复核和 verify，再由 verify 写入含“技能与规则证据：已核验”的新结果块。
+阅读新版 apply、verify、sync、archive skills，确认 A/B/C 块仍有有效插入点且不与官方行为冲突。apply 块必须包含 `AI_TOOLS_DIRECT_APPLY_V1`、`AI_TOOLS_APPLY_SKILL_RULE_DISCOVERY_V1` 与 `AI_TOOLS_APPLY_SKILL_RULE_RECONCILIATION_V1`；verify 块必须包含 `AI_TOOLS_DIRECT_VERIFY_V1` 与 `AI_TOOLS_SKILL_RULE_EVIDENCE_GATE_V1`；sync/archive 块必须包含 `AI_TOOLS_VERIFY_FLOW_GATE_V1` 与 `AI_TOOLS_SKILL_RULE_EVIDENCE_GATE_V1`。当前 Agent 须串行执行对应阶段，在 apply 实现或 verify 前读取 design.md 的设计预期，按 description/适用范围轻量筛选候选项，只对设计预期项和新命中项读取完整指令，不遍历所有指令正文，处理差异并将实际采用证据写入 verification.md；无变化简记“无差异”，无适用项写“无（已检查）”，仅在任务性质或范围变化时重新复核。即使任务已为 `all_done` 也不得跳过复核。旧 V1 块或缺少上述标记的旧 V2 块标为 `STALE`，由唯一 V2 完整块替换，不得重复追加。V1-only active change 以及缺少技能与规则证据的旧 V2 active change 必须先使旧通过结果失效，执行一次 apply 复核和 verify，再由 verify 写入含“技能与规则证据：已核验”的新结果块。缺少“影响面”或其中仍有“待执行”的 active change，必须先使旧通过结果失效并重新 verify，通过前“未说明的行为变化”必须为“无”。
 
 ## 6. 同步当前维护文档
 
@@ -428,6 +431,7 @@ expected = [
     "## 范围",
     "## 技能与规则",
     "## 检查",
+    "## 影响面",
     "## 代码审查",
     "## 风险与回滚",
 ]

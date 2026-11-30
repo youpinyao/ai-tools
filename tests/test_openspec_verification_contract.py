@@ -601,9 +601,16 @@ class VerificationContractTest(unittest.TestCase):
             "## 范围",
             "## 技能与规则",
             "## 检查",
+            "## 影响面",
             "## 代码审查",
             "## 风险与回滚",
         ])
+        for required in (
+            "- 范围外调用方：待执行",
+            "- 既有测试：待执行",
+            "- 未说明的行为变化：待执行",
+        ):
+            self.assertIn(required, text)
         self.assertLessEqual(len(text.splitlines()), 36)
         self.assertNotIn("AI_TOOLS_VERIFICATION_SCOPE", text)
         self.assertNotIn("AI_TOOLS_VERIFICATION_RESULT_V1", text)
@@ -621,6 +628,39 @@ class VerificationContractTest(unittest.TestCase):
         self.assertIn("更新原检查行", text)
         self.assertIn("确认本次验证范围", text)
         self.assertNotIn("权威状态仅在“实际执行结果”", text)
+        verification = text.split("  - id: verification\n", 1)[1].split(
+            "apply:\n",
+            1,
+        )[0]
+        apply = text.split("apply:\n", 1)[1]
+        for required in (
+            "确认范围后填写“影响面”",
+            "同一次 diff 内的文件除外",
+            "不因此阻断",
+            "proposal 的“影响”",
+            "“未说明的行为变化”必须为“无”",
+        ):
+            self.assertIn(required, verification)
+        self.assertIn("按 verification 指令填写“影响面”", apply)
+        self.assertIn("复验时只更新这三行", apply)
+
+        blocks = re.findall(
+            r"(?ms)^<!-- AI_TOOLS_VERIFY_GATE_V2 -->\n"
+            r".*?"
+            r"^<!-- AI_TOOLS_VERIFY_GATE_V2_END -->$",
+            integration_text(),
+        )
+        _, verify_block, flow_block = blocks
+        for required in (
+            "填写“影响面”",
+            "同一次 diff 内的文件除外",
+            "不因此阻断",
+            "proposal 的“影响”",
+            "“未说明的行为变化”必须为“无”",
+        ):
+            self.assertIn(required, verify_block)
+        self.assertIn("“影响面”的范围外调用方、既有测试、未说明的行为变化", flow_block)
+        self.assertIn("“未说明的行为变化”为“无”", flow_block)
 
     def test_integration_uses_v2_state_gate(self) -> None:
         text = integration_text()
@@ -838,7 +878,7 @@ class VerificationContractTest(unittest.TestCase):
     def test_readme_lists_the_current_verification_sections(self) -> None:
         readme = (ROOT / "README.md").read_text()
         self.assertIn(
-            "范围、技能与规则、检查、代码审查、风险与回滚五节",
+            "范围、技能与规则、检查、影响面、代码审查、风险与回滚六节",
             readme,
         )
 
